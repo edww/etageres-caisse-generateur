@@ -1,0 +1,8 @@
+Kenney — Interface Sounds
+Source officielle: https://kenney.nl/assets/interface-sounds
+Licence indiquée par l'auteur: Creative Commons CC0 1.0
+Licence: https://creativecommons.org/publicdomain/zero/1.0/
+
+20 fichiers OGG du pack original sont embarqués dans Soundbox v0.2.0.
+Ils sont fournis pour la page de démonstration SFX et restent modifiables/supprimables dans l'application.
+Crédit facultatif: Kenney.nl
