@@ -22,7 +22,7 @@ async function installDemoPack(){
  if(!Array.isArray(pack)||!pack.length)return;
  const demo=newPage("SFX");
  for(let i=0;i<pack.length;i++){
-  const item=pack[i],raw=atob(item.data.replace(/\\s/g,\"\")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),id=crypto.randomUUID();
+  const item=pack[i],raw=atob(item.data.replace(/\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),id=crypto.randomUUID();
   await req(SOUNDS,"put",{id,name:item.name,blob:new Blob([bytes],{type:"audio/ogg"})});
   demo.pads[i]={name:item.name,icon:item.icon,color:item.color,soundId:id,showName:true};
  }
