@@ -29,4 +29,4 @@ async function installDemoPack(){
  pages.push(demo);pageIndex=pages.length-1;await save();
  await req(STATE,"put",{key:"demo-pack-kenney-v1",installed:true});
 }
-(async()=>{db=await openDB();const state=await req(STATE,"get","main");if(state){pages=state.pages;pageIndex=Math.min(state.pageIndex||0,pages.length-1);exclusive=state.exclusive!==false}await installDemoPack();render();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{})})().catch(e=>{console.error(e);alert("Erreur de stockage local.")});
+(async()=>{db=await openDB();const state=await req(STATE,"get","main");if(state){pages=state.pages;pageIndex=Math.min(state.pageIndex||0,pages.length-1);exclusive=state.exclusive!==false}await installDemoPack();render();if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing)return;refreshing=true;location.reload()});navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{})}})().catch(e=>{console.error(e);alert("Erreur de stockage local.")});
