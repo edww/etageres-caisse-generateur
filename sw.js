@@ -1,4 +1,4 @@
-const CACHE="soundbox-v0.2.2";
+const CACHE="soundbox-v0.2.3";
 const FILES=["./","./index.html","./style.css","./app.js","./demo-sounds.js","./demo-sounds-2.js","./manifest.webmanifest","./icon.svg","./version.json"];
 
 self.addEventListener("install",event=>{
