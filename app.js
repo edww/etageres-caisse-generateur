@@ -16,17 +16,24 @@ async function exportBackup(){const sounds=await req(SOUNDS,"getAll"),packed=[];
 $("backupPicker").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.format!=="soundbox-backup")throw Error("Format invalide");for(const s of d.sounds){const raw=atob(s.data),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));await req(SOUNDS,"put",{id:s.id,name:s.name,blob:new Blob([bytes],{type:s.type})})}pages=d.pages;pageIndex=Math.min(d.pageIndex||0,pages.length-1);exclusive=d.exclusive!==false;await save();render();$("panelDialog").close();alert("Sauvegarde importée.")}catch(err){alert("Import impossible : "+err.message)}e.target.value=""};
 document.querySelectorAll(".toolbar button").forEach(b=>b.onclick=()=>{switch(b.dataset.action){case"edit":editMode=!editMode;b.classList.toggle("primary",editMode);render();break;case"pages":pagesDialog();break;case"add":pending=page().pads.findIndex(p=>!p.soundId);if(pending<0)pending=0;$("audioPicker").click();break;case"options":options()}});let startX=0;document.addEventListener("touchstart",e=>startX=e.changedTouches[0].clientX,{passive:true});document.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>65){if(dx<0&&pageIndex<pages.length-1)pageIndex++;else if(dx>0&&pageIndex>0)pageIndex--;save();render()}},{passive:true});
 async function installDemoPack(){
- const flag=await req(STATE,"get","demo-pack-kenney-v1");
- if(flag||pages.some(p=>p.name==="SFX")){if(!flag)await req(STATE,"put",{key:"demo-pack-kenney-v1",installed:true});return}
+ const marker=await req(STATE,"get","demo-pack-kenney-v2");
+ if(marker?.installed)return;
  const pack=window.SOUNDBOX_DEMO_SOUNDS;
- if(!Array.isArray(pack)||!pack.length)return;
- const demo=newPage("SFX");
- for(let i=0;i<pack.length;i++){
-  const item=pack[i],raw=atob(item.data.replace(/\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),id=crypto.randomUUID();
+ if(!Array.isArray(pack)||!pack.length)throw Error("Bibliothèque de démonstration introuvable.");
+ let index=pages.findIndex(p=>p.name==="SFX");
+ if(index<0){pages.push(newPage("SFX"));index=pages.length-1}
+ const demo=pages[index];
+ let changed=false;
+ for(let i=0;i<Math.min(pack.length,20);i++){
+  const pad=demo.pads[i];
+  const existing=pad.soundId?await getSound(pad.soundId):null;
+  if(existing)continue;
+  const item=pack[i],raw=atob(item.data.replace(/\\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),id=crypto.randomUUID();
   await req(SOUNDS,"put",{id,name:item.name,blob:new Blob([bytes],{type:"audio/ogg"})});
   demo.pads[i]={name:item.name,icon:item.icon,color:item.color,soundId:id,showName:true};
+  changed=true;
  }
- pages.push(demo);pageIndex=pages.length-1;await save();
- await req(STATE,"put",{key:"demo-pack-kenney-v1",installed:true});
+ if(changed){pageIndex=index;await save()}
+ await req(STATE,"put",{key:"demo-pack-kenney-v2",installed:true});
 }
 (async()=>{db=await openDB();const state=await req(STATE,"get","main");if(state){pages=state.pages;pageIndex=Math.min(state.pageIndex||0,pages.length-1);exclusive=state.exclusive!==false}await installDemoPack();render();if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing)return;refreshing=true;location.reload()});navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{})}})().catch(e=>{console.error(e);alert("Erreur de stockage local.")});
