@@ -3,7 +3,7 @@
 Soundboard personnelle pour iPhone, avec stockage local et fonctionnement hors ligne après le premier chargement.
 
 ## Version
-**v0.2.1** — correction de la mise à jour de la PWA et du cache hors ligne.
+**v0.2.2** — contrôle distant de version à chaque ouverture et rechargement automatique si une mise à jour est disponible.
 
 ## Fonctions présentes
 - 20 pads par page (grille 4 × 5).
@@ -13,7 +13,7 @@ Soundboard personnelle pour iPhone, avec stockage local et fonctionnement hors l
 - Édition du nom, de l'emoji, de la couleur et de l'affichage du nom.
 - Stockage des sons et réglages dans IndexedDB.
 - Export et import d'une sauvegarde JSON contenant les sons.
-- PWA avec cache hors ligne et mise à jour automatique du Service Worker.
+- PWA avec cache hors ligne, mise à jour automatique du Service Worker et vérification distante de version à chaque ouverture.
 - Première page de démonstration **SFX** : 20 effets Kenney intégrés et importés automatiquement dans IndexedDB au premier lancement de cette version.
 
 ## Sons de démonstration
