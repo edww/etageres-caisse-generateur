@@ -1,5 +1,5 @@
-const CACHE="soundbox-v0.2.1";
-const FILES=["./","./index.html","./style.css","./app.js","./demo-sounds.js","./demo-sounds-2.js","./manifest.webmanifest","./icon.svg"];
+const CACHE="soundbox-v0.2.2";
+const FILES=["./","./index.html","./style.css","./app.js","./demo-sounds.js","./demo-sounds-2.js","./manifest.webmanifest","./icon.svg","./version.json"];
 
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
@@ -20,11 +20,17 @@ self.addEventListener("activate",event=>{
 self.addEventListener("fetch",event=>{
   const request=event.request;
   if(request.method!=="GET")return;
+  const url=new URL(request.url);
+
+  if(url.origin===self.location.origin&&url.pathname.endsWith("/version.json")){
+    event.respondWith(fetch(request,{cache:"no-store"}));
+    return;
+  }
 
   if(request.mode==="navigate"){
     event.respondWith((async()=>{
       try{
-        const response=await fetch(request);
+        const response=await fetch(request,{cache:"no-store"});
         if(response.ok){
           const cache=await caches.open(CACHE);
           await cache.put(new URL("./index.html",self.registration.scope).href,response.clone());
@@ -42,7 +48,7 @@ self.addEventListener("fetch",event=>{
     if(cached)return cached;
     try{
       const response=await fetch(request);
-      if(response.ok&&new URL(request.url).origin===self.location.origin){
+      if(response.ok&&url.origin===self.location.origin){
         const cache=await caches.open(CACHE);
         await cache.put(request,response.clone());
       }
