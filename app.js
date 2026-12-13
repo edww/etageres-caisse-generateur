@@ -28,7 +28,7 @@ async function installDemoPack(){
   const pad=demo.pads[i];
   const existing=pad.soundId?await getSound(pad.soundId):null;
   if(existing)continue;
-  const item=pack[i],raw=atob(item.data.replace(/\\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),id=crypto.randomUUID();
+  const item=pack[i],raw=atob(item.data.replace(/\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),id=crypto.randomUUID();
   await req(SOUNDS,"put",{id,name:item.name,blob:new Blob([bytes],{type:"audio/ogg"})});
   demo.pads[i]={name:item.name,icon:item.icon,color:item.color,soundId:id,showName:true};
   changed=true;
